@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Ruleta Escolar Interactiva</title>
+<style>
+body {
+    margin: 0;
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    background: linear-gradient(to bottom, #fffae5, #ffe6f0);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100vh;
+}
+h1 {
+    font-size: 3em;
+    color: #ff4081;
+    margin: 20px;
+}
+.menu button {
+    margin: 10px;
+    padding: 15px 30px;
+    font-size: 1.5em;
+    border: none;
+    border-radius: 15px;
+    background: #4cafef;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.menu button:hover {
+    background: #2196f3;
+}
+#ruletaCanvas {
+    margin-top: 20px;
+    border-radius: 50%;
+    box-shadow: 0 0 30px rgba(0,0,0,0.3);
+}
+#winner {
+    margin-top: 20px;
+    font-size: 3em;
+    font-weight: bold;
+    color: #ff9800;
+    text-align: center;
+}
+#spinBtn {
+    margin-top: 20px;
+    padding: 15px 25px;
+    font-size: 1.5em;
+    background: #ff9800;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+#spinBtn:hover {
+    background: #e68900;
+}
+</style>
+</head>
+<body>
+<h1>🎡 Ruleta Escolar - Feria de Inglés 🎉</h1>
+<div class="menu">
+    <button onclick="selectGroup('Primero')">Primero</button>
+    <button onclick="selectGroup('Segundo')">Segundo</button>
+    <button onclick="selectGroup('Tercero')">Tercero</button>
+    <button onclick="selectGroup('Cuarto')">Cuarto</button>
+    <button onclick="selectGroup('Quinto')">Quinto</button>
+</div>
+<canvas id="ruletaCanvas" width="800" height="800"></canvas>
+<button id="spinBtn" onclick="spin()" style="display:none;">Girar 🎡</button>
+<div id="winner"></div>
+<script>
+const grupos = {
+"Primero": ["Alvarez Quesada Ana victoria", "BERROCAL MORA DARIO", "Carballo Roman Aaron", "Cordero Rodríguez Valeria", "Feng Wu Sofia Vanessa", "Fonseca Chacón María del Sol", "Madriz Fernández Thiago Matteo", "Mata Aguilar Naidelyn Sophia", "Monge Serrano Kelen Mateo", "PACHECO CERVANTES FATIMA", "PEREZ BRENES ISMAEL", "QUESADA CHAVARRIA MARIA ISABELLA", "Quesada Soto Alina", "ROJAS GOMEZ LUCIANA", "SOLANO MASIS MATTHEW SEBASTIAN", "Ulloa Castro Juan Pablo", "VALERIN BOGANTES CARLOS ANDRES"],
+"Segundo": ["Badilla Gamboa Oscar Saúl", "Ballestero Solano Saúl", "Cortés Martinez Diego Alberto", "GUILLEN ARAYA FABIOLA CAROLINA", "Guillén Gómez Sofia Sileines", "Lobo Calderón Saúl", "Lopez Lohanna", "Meneses Garita Elana", "Meza Rodriguez Mateo", "Mora Rodriguez Gael", "Sáenz Quirós Gael", "Sanchez Granados Isaac", "Sánchez Redondo Sebastián", "Solano Calderón Naydelin", "UREÑA SOLANO DANIEL"],
+"Tercero": ["Coghi Duran Genesis", "Fallas Román Valentina", "Jiménez Mora Amanda Valentina", "Jiménez Salazar Juan Pablo", "Mata Moya Emiliano", "Mondragon Ramirez Amy", "MORA UREÑA EMILI", "Perez Soza Luciana", "Picado Madrigal Meghan Luciana", "Quirós Aitana", "Rivera Quesada Benyamin Mackenzie", "Romero Barquero Alice Tamara", "Ruiz Camacho Emiliano Jesús", "Segura Loaiza Dariana", "Solano Ramírez Monserrath", "Torres Londoño Salomé"],
+"Cuarto": ["Abarca Monge Joshua", "Araya Carazo Sebastian", "Arroyo Barquero Luciana", "BONILLA SEGURA VICTORIA", "Chaves Soto Samantha", "Feng Feng Mathias", "Feng Wu Mathias", "Garita Alvarado Thiago", "Marín Guzmán Gabriel", "Mata Bustos Emily", "Meneses Garita Evan", "Ramirez Madriz Victoria", "Solano Monge Elías", "Zúñiga Quesada David"],
+"Quinto": ["Brenes Castillo Sofía", "Bustos Vega Hillary", "Chavarría Valverde Flavio", "Guillén Araya Armando José", "Jimenez Mora Gabriel", "Mora Orozco Mathías", "Sánchez Fernández Ismael", "Villalta Sánchez María del Pilar"]
+};
+
+let currentGroup = [];
+let canvas = document.getElementById('ruletaCanvas');
+let ctx = canvas.getContext('2d');
+let angle = 0;
+let spinning = false;
+
+function selectGroup(grupo) {
+    currentGroup = [...grupos[grupo]];
+    document.getElementById('spinBtn').style.display = 'inline-block';
+    document.getElementById('winner').innerText = '';
+    drawWheel();
+}
+
+function drawWheel() {
+    let radius = 350;
+    ctx.clearRect(0,0,800,800);
+    if(currentGroup.length === 0) return;
+    let arc = 2*Math.PI/currentGroup.length;
+    for(let i=0;i<currentGroup.length;i++){
+        let startAngle = i*arc + angle;
+        let endAngle = startAngle + arc;
+        ctx.beginPath();
+        ctx.fillStyle = `hsl(${i*360/currentGroup.length},70%,70%)`;
+        ctx.moveTo(400,400);
+        ctx.arc(400,400,radius,startAngle,endAngle);
+        ctx.lineTo(400,400);
+        ctx.fill();
+        ctx.save();
+        ctx.translate(400,400);
+        ctx.rotate(startAngle+arc/2);
+        ctx.fillStyle = '#000';
+        ctx.font = 'bold 18px Arial';
+        let text = currentGroup[i];
+        ctx.fillText(text, radius-250,5);
+        ctx.restore();
+    }
+    // flecha
+    ctx.fillStyle='red';
+    ctx.beginPath();
+    ctx.moveTo(400,50);
+    ctx.lineTo(380,100);
+    ctx.lineTo(420,100);
+    ctx.closePath();
+    ctx.fill();
+}
+
+function spin() {
+    if(spinning || currentGroup.length===0) return;
+    spinning = true;
+    let arc = 2*Math.PI/currentGroup.length;
+    let spins = Math.floor(Math.random()*5)+5;
+    let finalAngle = angle + spins*2*Math.PI + Math.random()*2*Math.PI;
+    let duration = 3000;
+    let start = null;
+
+    function animate(time){
+        if(!start) start = time;
+        let progress = (time-start)/duration;
+        if(progress<1){
+            angle = angle + (finalAngle-angle)*0.1;
+            drawWheel();
+            requestAnimationFrame(animate);
+        } else {
+            angle = finalAngle;
+            drawWheel();
+            let index = Math.floor((currentGroup.length - (angle%(2*Math.PI))/arc)%currentGroup.length);
+            let winner = currentGroup[index];
+            document.getElementById('winner').innerText = `🎉 ${winner} 🎉`;
+            currentGroup.splice(index,1);
+            spinning=false;
+            drawWheel();
+        }
+    }
+    requestAnimationFrame(animate);
+}
+
+</script>
+</body>
+</html>
